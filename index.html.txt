@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Orchestration</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0b1120;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #111c31;
+            padding: 22px 35px;
+            border-bottom: 1px solid #25334c;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #60a5fa;
+        }
+
+        .status {
+            color: #4ade80;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #94a3b8;
+        }
+
+        .task-box {
+            background: #162238;
+            border: 1px solid #293b57;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 110px;
+            background: #0b1120;
+            color: white;
+            border: 1px solid #34445f;
+            border-radius: 8px;
+            padding: 15px;
+            resize: vertical;
+            outline: none;
+            font-size: 15px;
+            margin: 15px 0;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .agents {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .agent-card {
+            background: #162238;
+            border: 1px solid #293b57;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .agent-card h3 {
+            font-size: 16px;
+            margin: 12px 0;
+        }
+
+        .agent-icon {
+            font-size: 28px;
+        }
+
+        .agent-status {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .active {
+            border: 1px solid #3b82f6;
+        }
+
+        .done {
+            border: 1px solid #22c55e;
+        }
+
+        .progress-box,
+        .result-box {
+            background: #162238;
+            border: 1px solid #293b57;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar {
+            height: 9px;
+            background: #26364f;
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: #3b82f6;
+            transition: width 0.4s;
+        }
+
+        .result-content {
+            white-space: pre-wrap;
+            line-height: 1.7;
+            color: #cbd5e1;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        .loading {
+            color: #60a5fa;
+        }
+
+        @media(max-width: 800px) {
+            .agents {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 480px) {
+            .agents {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>⚡ AgentFlow AI</h2>
+    <div class="status">● System Ready</div>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>AI Agent Orchestration</h1>
+        <p>Manage and execute intelligent multi-agent workflows.</p>
+    </div>
+
+    <div class="task-box">
+
+        <h2>Enter Your Task</h2>
+
+        <textarea
+            id="taskInput"
+            placeholder="Example: Explain AI agent orchestration and design a software architecture..."
+        ></textarea>
+
+        <button id="runButton" onclick="runTask()">
+            ▶ Execute Workflow
+        </button>
+
+    </div>
+
+    <h2 style="margin-bottom:15px;">Agent Management</h2>
+
+    <div class="agents">
+
+        <div class="agent-card" id="orchestrator">
+            <div class="agent-icon">🧠</div>
+            <h3>Orchestrator</h3>
+            <p class="agent-status">Waiting...</p>
+        </div>
+
+        <div class="agent-card" id="research">
+            <div class="agent-icon">🔍</div>
+            <h3>Research Agent</h3>
+            <p class="agent-status">Waiting...</p>
+        </div>
+
+        <div class="agent-card" id="analysis">
+            <div class="agent-icon">📊</div>
+            <h3>Analysis Agent</h3>
+            <p class="agent-status">Waiting...</p>
+        </div>
+
+        <div class="agent-card" id="writer">
+            <div class="agent-icon">✍️</div>
+            <h3>Writer Agent</h3>
+            <p class="agent-status">Waiting...</p>
+        </div>
+
+    </div>
+
+    <div class="progress-box">
+
+        <h3>Workflow Progress</h3>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <p id="progressText" style="margin-top:12px;color:#94a3b8;">
+            Waiting for execution...
+        </p>
+
+    </div>
+
+    <div class="result-box">
+
+        <h2>Execution Results</h2>
+
+        <div id="results">
+
+            <p style="color:#94a3b8;margin-top:15px;">
+                Your agent results will appear here.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const API_URL = "http://127.0.0.1:8000/execute";
+
+const agents = [
+    "orchestrator",
+    "research",
+    "analysis",
+    "writer"
+];
+
+function updateAgent(id, status) {
+
+    const card = document.getElementById(id);
+
+    card.classList.remove("active", "done");
+
+    card.querySelector(".agent-status").textContent = status;
+
+    if(status === "Running...") {
+        card.classList.add("active");
+    }
+
+    if(status === "Completed") {
+        card.classList.add("done");
+    }
+}
+
+function updateProgress(value, message) {
+
+    document.getElementById("progress").style.width =
+        value + "%";
+
+    document.getElementById("progressText").textContent =
+        message;
+}
+
+function resetAgents() {
+
+    agents.forEach(id => {
+
+        updateAgent(id, "Waiting...");
+
+    });
+
+    updateProgress(0, "Starting workflow...");
+
+}
+
+async function runTask() {
+
+    const task = document.getElementById("taskInput").value.trim();
+
+    const button = document.getElementById("runButton");
+
+    const results = document.getElementById("results");
+
+    if(!task) {
+
+        alert("Please enter a task!");
+
+        return;
+
+    }
+
+    button.disabled = true;
+
+    button.textContent = "Executing...";
+
+    results.innerHTML = "";
+
+    resetAgents();
+
+    try {
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                task: task
+            })
+
+        });
+
+        if(!response.ok) {
+
+            throw new Error("Backend returned HTTP " + response.status);
+
+        }
+
+        const data = await response.json();
+
+        const outputKeys = [
+            "execution_plan",
+            "research",
+            "analysis",
+            "final_answer"
+        ];
+
+        const titles = [
+            "Orchestrator Agent",
+            "Research Agent",
+            "Analysis Agent",
+            "Writer Agent"
+        ];
+
+        outputKeys.forEach((key, index) => {
+
+            updateAgent(agents[index], "Completed");
+
+            updateProgress(
+                (index + 1) * 25,
+                titles[index] + " completed"
+            );
+
+            const section = document.createElement("div");
+
+            section.style.marginTop = "20px";
+
+            const heading = document.createElement("h3");
+
+            heading.textContent = titles[index];
+
+            heading.style.color = "#60a5fa";
+
+            const content = document.createElement("p");
+
+            content.className = "result-content";
+
+            content.textContent = data[key] || "No output received.";
+
+            section.appendChild(heading);
+
+            section.appendChild(content);
+
+            results.appendChild(section);
+
+        });
+
+        updateProgress(100, "Workflow completed successfully!");
+
+    } catch(error) {
+
+        results.innerHTML = "";
+
+        const message = document.createElement("p");
+
+        message.className = "error";
+
+        message.textContent = "Error: " + error.message;
+
+        results.appendChild(message);
+
+        updateProgress(0, "Workflow failed.");
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "▶ Execute Workflow";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
